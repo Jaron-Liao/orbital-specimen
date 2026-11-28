@@ -1095,13 +1095,9 @@ h1 span {
     left: 6%;
   }
 
-  .hotspot-pin__label {
-    display: none;
-  }
-
+  .hotspot-pin__label,
   .hotspot-pin[aria-pressed="true"] .hotspot-pin__label {
-    display: inline-block;
-    font-size: 0.58rem;
+    display: none;
   }
 
   .control-button {

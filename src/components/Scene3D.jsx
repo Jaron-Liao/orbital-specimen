@@ -173,15 +173,20 @@ function ProbeModel({ activeHotspot, exploded, onHotspotSelect, onReady, reduced
 
 function HotspotAnchor({ model, hotspot, activeId, onSelect }) {
   const anchor = useRef();
-  const offset = useMemo(() => new THREE.Vector3(...hotspot.position), [hotspot]);
-  const positionedOffset = useMemo(() => new THREE.Vector3(), []);
+  const invalidate = useThree((state) => state.invalidate);
+  const bounds = useMemo(() => new THREE.Box3(), []);
+  const center = useMemo(() => new THREE.Vector3(), []);
 
   useFrame(() => {
     const part = model.getObjectByName(hotspot.part);
     if (anchor.current && part) {
-      anchor.current.position
-        .copy(part.position)
-        .add(positionedOffset.copy(offset).applyQuaternion(part.quaternion));
+      part.updateWorldMatrix(true, false);
+      bounds.setFromObject(part).getCenter(center);
+      model.worldToLocal(center);
+      if (anchor.current.position.distanceToSquared(center) > 0.000001) {
+        anchor.current.position.copy(center);
+        invalidate();
+      }
     }
   });
 
@@ -265,11 +270,13 @@ function SceneContent({
 
   return (
     <>
-      <hemisphereLight args={['#fff4df', '#10182B', 1.65]} />
+      <hemisphereLight
+        args={[isCompact ? '#ffffff' : '#fff4df', '#10182B', isCompact ? 1.9 : 1.65]}
+      />
       <directionalLight
         position={[4, 6, 5]}
-        intensity={3.1}
-        color="#fff2dc"
+        intensity={isCompact ? 2.25 : 3.1}
+        color={isCompact ? '#ffffff' : '#fff2dc'}
         castShadow={quality.shadows}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
